@@ -121,6 +121,10 @@ class BticinoSignalingClient(SignalingClient):
         await self.ensure_connected()
         if ws_before is not None and self._websocket is ws_before:
             await self.resubscribe()
+            # MOM patch 2026-12-09: an offer sent in the same instant as the
+            # resubscribe is checked against the old token ("Invalid access_token",
+            # first view after a quiet period); give the cloud time to take the new one.
+            await asyncio.sleep(0.6)
 
     async def send_answer_with_ack(
         self,
